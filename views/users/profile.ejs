@@ -1,0 +1,98 @@
+<%- include('../layouts/head', { title: lang('titles.profile') + ' - ' + profileUser.username }) %>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mb-3 mx-auto"
+                        style="width: 120px; height: 120px;">
+                        <i class="bi bi-person-fill text-white fs-1" aria-hidden="true"></i>
+                    </div>
+                    <h1 class="h4 card-title"><%= profileUser.name %></h1>
+                    <p class="text-muted">@<%= profileUser.username %></p>
+                    <% if (profileUser.about) { %>
+                        <p class="card-text"><%= profileUser.about %></p>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><%= lang('user_info') %></h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted"><%= lang('join_date') %>:</div>
+                        <div class="col-6"><%= formatDate(profileUser.created_at) %></div>
+                    </div>
+                    <% if (profileUser.location) { %>
+                        <div class="row mb-2">
+                            <div class="col-6 text-muted"><%= lang('location') %>:</div>
+                            <div class="col-6"><%= profileUser.location %></div>
+                        </div>
+                    <% } %>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted"><%= lang('last_activity') %>:</div>
+                        <div class="col-6"><%= timeAgo(profileUser.last_activity) %></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 text-muted"><%= lang('total_servers') %>:</div>
+                        <div class="col-6"><%= userServers.length %></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><%= lang('servers') %></h5>
+                    <span class="badge bg-primary"><%= userServers.length %></span>
+                </div>
+                <div class="card-body">
+                    <% if (!userServers.length) { %>
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-server fs-1 d-block mb-2" aria-hidden="true"></i>
+                            <%= lang('no_servers') %>
+                        </div>
+                    <% } else { %>
+                        <div class="row">
+                            <% userServers.forEach(function(server) { %>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="card-title mb-1">
+                                                    <a href="/server/<%= encodeURIComponent(server.address) %>:<%= server.port %>" class="text-decoration-none">
+                                                        <%= server.name %>
+                                                    </a>
+                                                </h6>
+                                                <div class="d-flex gap-1 align-items-center">
+                                                    <% const cardIsBedrock = normalizePlatform(server.platform || server.protocol) === 'bedrock'; %>
+                                                    <span class="badge <%= cardIsBedrock ? 'bg-success' : 'bg-primary' %>"><%= cardIsBedrock ? 'Bedrock' : 'Java' %></span>
+                                                    <% if (server.status) { %>
+                                                        <span class="badge bg-success"><%= lang('online') %></span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-danger"><%= lang('offline') %></span>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                            <p class="text-muted small mb-2"><%= server.address %>:<%= server.port %></p>
+                                            <div class="d-flex justify-content-between small">
+                                                <span><i class="bi bi-people" aria-hidden="true"></i> <%= server.players %>/<%= server.max_players %></span>
+                                                <span><i class="bi bi-arrow-up" aria-hidden="true"></i> <%= numberFormat(server.votes) %></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../layouts/foot') %>

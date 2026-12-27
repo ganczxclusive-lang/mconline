@@ -1,0 +1,494 @@
+<%- include('../layouts/head', { title: server.name }) %>
+
+<%
+const resolvedPlatform = typeof serverPlatform !== 'undefined' ? serverPlatform : normalizePlatform(server.platform || server.protocol);
+const resolvedIsBedrock = resolvedPlatform === 'bedrock';
+const resolvedDefaultPort = resolvedIsBedrock ? 19132 : 25565;
+const isDefaultPort = server.port === resolvedDefaultPort;
+const displayAddr = server.address + (isDefaultPort ? '' : ':' + server.port);
+const fullServerUrl = baseUrl + '/server/' + encodeURIComponent(server.address) + ':' + server.port;
+const bannerTypes = [
+    { name: lang('orange_vote_button'), file: 'vote_orange.png' },
+    { name: lang('blue_vote_button'), file: 'vote_blue.png' },
+    { name: lang('orange_server_button'), file: 'vote_for_server_orange.png' },
+    { name: lang('blue_server_button'), file: 'vote_for_server_blue.png' },
+    { name: lang('default_vote_button'), file: 'vote.png' }
+];
+%>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Hero Banner Section -->
+            <div class="card border-0 shadow-sm mb-4 overflow-hidden">
+                <div class="bg-primary text-white p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center flex-wrap mb-2 gap-2">
+                                <h1 class="h2 fw-bold mb-0 me-2"><%= server.name %></h1>
+                                <span class="badge <%= resolvedIsBedrock ? 'bg-success' : 'bg-light text-dark' %>">
+                                    <i class="bi <%= resolvedIsBedrock ? 'bi-phone' : 'bi-pc-display' %> me-1"></i><%= resolvedIsBedrock ? 'Bedrock' : 'Java' %>
+                                </span>
+                                <% if (server.highlight) { %>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-star-fill me-1"></i><%= lang('premium_server') %>
+                                    </span>
+                                <% } %>
+                                <% if (server.verified_owner_user_id) { %>
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-patch-check-fill me-1"></i><%= lang('server_claim_badge_verified') %>
+                                    </span>
+                                <% } %>
+                            </div>
+                            <p class="mb-2 text-white-50">
+                                <i class="bi bi-globe me-1"></i><%= displayAddr %>
+                            </p>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-<%= server.status ? 'success' : 'danger' %> me-2">
+                                    <i class="bi bi-<%= server.status ? 'wifi' : 'wifi-off' %> me-1"></i>
+                                    <%= server.status ? lang('online') : lang('offline') %>
+                                </span>
+                                <% if (server.status && server.max_players > 0) { %>
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-people me-1"></i><%= server.players %>/<%= server.max_players %>
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Tabs -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                    <ul class="nav nav-pills nav-fill" id="serverTabs" role="tablist" aria-label="<%= lang('server_information') %>">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active rounded-pill" id="general-tab" data-bs-toggle="pill" data-bs-target="#general" type="button" role="tab" aria-controls="general" aria-selected="true">
+                                <i class="bi bi-info-circle me-1"></i><%= lang('general') %>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill" id="statistics-tab" data-bs-toggle="pill" data-bs-target="#statistics" type="button" role="tab" aria-controls="statistics" aria-selected="false">
+                                <i class="bi bi-bar-chart me-1"></i><%= lang('statistics') %>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill" id="comments-tab" data-bs-toggle="pill" data-bs-target="#comments" type="button" role="tab" aria-controls="comments" aria-selected="false">
+                                <i class="bi bi-chat-dots me-1"></i><%= lang('comments') %> (<%= commentsCount %>)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill" id="blog-tab" data-bs-toggle="pill" data-bs-target="#blog" type="button" role="tab" aria-controls="blog" aria-selected="false">
+                                <i class="bi bi-journal-text me-1"></i><%= lang('blog') %> (<%= blogPostsCount %>)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill" id="banners-tab" data-bs-toggle="pill" data-bs-target="#banners" type="button" role="tab" aria-controls="banners" aria-selected="false">
+                                <i class="bi bi-image me-1"></i><%= lang('banners') %>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="tab-content" id="serverTabsContent">
+                        <!-- General Tab -->
+                        <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab" tabindex="0">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="h6 fw-semibold text-dark mb-3">
+                                        <i class="bi bi-server text-primary me-2"></i><%= lang('server_information') %>
+                                    </div>
+                                    <div class="list-group list-group-flush">
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-link-45deg me-2"></i><%= lang('server_address') %></span>
+                                            <code class="bg-light px-2 py-1 rounded"><%= server.address %></code>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-hdd-network me-2"></i><%= lang('server_connection_port') %></span>
+                                            <span><%= server.port %></span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-controller me-2"></i><%= lang('protocol_label') %></span>
+                                            <span class="badge <%= resolvedIsBedrock ? 'bg-success' : 'bg-info' %>"><%= protocolLabelText %></span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-folder me-2"></i><%= lang('server_category') %></span>
+                                            <span>
+                                                <% server.categories.forEach(function(cat, idx) { %>
+                                                    <a href="/servers?categories=<%= cat.category_id %>" class="text-decoration-none"><%= cat.category_name %></a><%= idx < server.categories.length - 1 ? ', ' : '' %>
+                                                <% }); %>
+                                            </span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-person me-2"></i><%= lang('owner') %></span>
+                                            <a href="/profile/<%= encodeURIComponent(server.owner_username) %>" class="text-decoration-none"><%= server.owner_username %></a>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-geo-alt me-2"></i><%= lang('location') %></span>
+                                            <span>
+                                                <img src="/assets/flags/<%= /^[A-Z]{2}$/.test(server.country) ? server.country : 'US' %>.png" width="16" height="11" alt="<%= getCountryName(server.country) %>" class="me-1">
+                                                <%= getCountryName(server.country) %>
+                                            </span>
+                                        </div>
+                                        <% if (server.website && isValidHttpUrl(server.website)) { %>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                                <span class="text-muted"><i class="bi bi-link me-2"></i><%= lang('website') %></span>
+                                                <a href="<%= server.website %>" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                                                    <%= server.website %> <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                                </a>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="h6 fw-semibold text-dark mb-3">
+                                        <i class="bi bi-activity text-primary me-2"></i><%= lang('server_stats') %>
+                                    </div>
+                                    <div class="list-group list-group-flush">
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-controller me-2"></i><%= lang('protocol_label') %></span>
+                                            <span><%= protocolLabelText %></span>
+                                        </div>
+                                        <% if (server.status) { %>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                                <span class="text-muted"><i class="bi bi-people me-2"></i><%= lang('players_online') %></span>
+                                                <span><%= server.players %>/<%= server.max_players %></span>
+                                            </div>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                                <span class="text-muted"><i class="bi bi-tag me-2"></i><%= lang('version') %></span>
+                                                <span class="badge bg-light text-dark"><%= server.version %></span>
+                                            </div>
+                                        <% } %>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-arrow-up me-2"></i><%= lang('total_votes') %></span>
+                                            <span class="text-success fw-semibold"><%= numberFormat(server.votes) %></span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-eye me-2"></i><%= lang('monthly_views') %></span>
+                                            <span><%= numberFormat(server.monthly_hits || 0) %></span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                            <span class="text-muted"><i class="bi bi-clock me-2"></i><%= lang('last_check') %></span>
+                                            <span><%= timeAgo(server.last_check) %></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <% if (server.description) { %>
+                                <div class="mt-4">
+                                    <div class="h6 fw-semibold text-dark mb-3">
+                                        <i class="bi bi-file-text text-primary me-2"></i><%= lang('about_server') %>
+                                    </div>
+                                    <div class="p-3 bg-light rounded jodit-content">
+                                        <%- displayHtml(server.description) %>
+                                    </div>
+                                </div>
+                            <% } %>
+
+                            <% if (server.tags && server.tags.length > 0) { %>
+                                <div class="mt-4">
+                                    <div class="h6 fw-semibold text-dark mb-2">
+                                        <i class="bi bi-tags text-primary me-2"></i>Версия, режимы и моды
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <% server.tags.forEach(function(tag) { %>
+                                            <a href="<%= tag.url %>" class="badge text-decoration-none <%= tag.type === 'version' ? 'bg-info text-dark' : (tag.type === 'mod' ? 'bg-warning text-dark' : 'bg-primary') %>">
+                                                <%= tag.name %>
+                                            </a>
+                                        <% }); %>
+                                    </div>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Statistics Tab -->
+                        <div class="tab-pane fade" id="statistics" role="tabpanel" aria-labelledby="statistics-tab" tabindex="0">
+                            <div class="h6 fw-semibold text-dark mb-4">
+                                <i class="bi bi-bar-chart text-primary me-2"></i><%= lang('server_performance') %>
+                            </div>
+                            <div class="mb-4" style="height: 360px;">
+                                <canvas id="statisticsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Comments Tab -->
+                        <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab" tabindex="0">
+                            <% if (user) { %>
+                                <div class="card border-0 bg-light mb-4">
+                                    <div class="card-body">
+                                        <form id="commentForm">
+                                            <div class="mb-3">
+                                                <label for="comment" class="form-label fw-semibold"><%= lang('share_thoughts') %></label>
+                                                <textarea class="form-control border-0 shadow-sm" id="comment" name="comment" rows="3" maxlength="512" placeholder="<%= lang('comment_placeholder') %>" required></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-chat-dots me-1"></i><%= lang('post_comment') %>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <div class="alert alert-info border-0">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <a href="/login" class="text-decoration-none"><%= lang('menu.login') %></a> <%= lang('login_to_comment') %>
+                                </div>
+                            <% } %>
+
+                            <div id="commentsList">
+                                <% if (comments && comments.length > 0) { %>
+                                    <% comments.forEach(function(comment) { %>
+                                        <div class="card border-0 shadow-sm mb-3">
+                                            <div class="card-body">
+                                                <%- include('../partials/comment-item', { comment, server }) %>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="text-center py-5">
+                                        <i class="bi bi-chat-dots text-muted" style="font-size: 3rem;"></i>
+                                        <p class="text-muted mt-3"><%= lang('no_comments_yet') %></p>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                            <% if (commentsCount > 10) { %>
+                                <div class="text-center mt-4">
+                                    <button type="button" id="loadMoreComments" class="btn btn-outline-primary" data-offset="10">
+                                        <%= lang('load_more_comments') %>
+                                    </button>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Blog Tab -->
+                        <div class="tab-pane fade" id="blog" role="tabpanel" aria-labelledby="blog-tab" tabindex="0">
+                            <% if (isOwner) { %>
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="h6 fw-semibold text-dark mb-0">
+                                        <i class="bi bi-journal-text text-primary me-2"></i><%= lang('blog') %>
+                                    </div>
+                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#blogModal">
+                                        <i class="bi bi-plus-lg me-1"></i><%= lang('create_blog_post') %>
+                                    </button>
+                                </div>
+                            <% } else { %>
+                                <div class="h6 fw-semibold text-dark mb-4">
+                                    <i class="bi bi-journal-text text-primary me-2"></i><%= lang('blog') %>
+                                </div>
+                                <% if (!user) { %>
+                                    <div class="alert alert-info border-0 mb-4">
+                                        <i class="bi bi-info-circle me-2"></i><%= lang('only_owner_blog') %>
+                                    </div>
+                                <% } %>
+                            <% } %>
+
+                            <div id="blogPostsList">
+                                <% if (blogPosts && blogPosts.length > 0) { %>
+                                    <% blogPosts.forEach(function(blogPost) { %>
+                                        <div class="card border-0 shadow-sm mb-3">
+                                            <div class="card-body">
+                                                <%- include('../partials/blog-post-item', { blogPost }) %>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="text-center py-5">
+                                        <i class="bi bi-journal-text text-muted" style="font-size: 3rem;"></i>
+                                        <p class="text-muted mt-3"><%= lang('no_blog_posts') %></p>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                            <% if (blogPostsCount > 5) { %>
+                                <div class="text-center mt-4">
+                                    <button type="button" id="loadMoreBlogPosts" class="btn btn-outline-primary" data-offset="5">
+                                        <%= lang('load_more_posts') %>
+                                    </button>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Banners Tab -->
+                        <div class="tab-pane fade" id="banners" role="tabpanel" aria-labelledby="banners-tab" tabindex="0">
+                            <div class="h6 fw-semibold text-dark mb-3">
+                                <i class="bi bi-megaphone text-primary me-2"></i><%= lang('promote_server') %>
+                            </div>
+                            <p class="text-muted mb-4"><%= lang('promote_description') %></p>
+
+                            <div class="row g-3 mb-4">
+                                <% bannerTypes.forEach(function(banner) { %>
+                                    <div class="col-md-6 col-lg-4">
+                                        <div class="card border-0 shadow-sm h-100">
+                                            <div class="card-body text-center">
+                                                <h6 class="card-title"><%= banner.name %></h6>
+                                                <div class="mb-3">
+                                                    <a href="<%= fullServerUrl %>" target="_blank" rel="noopener noreferrer">
+                                                        <img src="/assets/vote-buttons/<%= banner.file %>" alt="<%= banner.name %>" class="img-fluid">
+                                                    </a>
+                                                </div>
+                                                <textarea class="form-control small" rows="3" readonly aria-label="<%= banner.name %> HTML" onclick="this.select()"><a href="<%= fullServerUrl %>" target="_blank"><img src="<%= baseUrl %>/assets/vote-buttons/<%= banner.file %>"></a></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h6 class="fw-semibold mb-0">
+                        <i class="bi bi-lightning text-primary me-2"></i><%= lang('quick_actions') %>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <% if (user) { %>
+                        <% if (canVote) { %>
+                            <button type="button" class="btn btn-success w-100 mb-3 py-2" onclick="voteForServer(<%= server.id %>)">
+                                <i class="bi bi-arrow-up me-2"></i><%= lang('vote_for_server') %>
+                            </button>
+                        <% } else { %>
+                            <button type="button" class="btn btn-light w-100 mb-3 py-2" disabled>
+                                <i class="bi bi-check-circle me-2"></i><%= lang('already_voted') %>
+                            </button>
+                        <% } %>
+                        <button type="button" class="btn btn-outline-warning w-100 mb-3 py-2" onclick="reportServer(<%= server.id %>)">
+                            <i class="bi bi-flag me-2"></i><%= lang('report_server') %>
+                        </button>
+                    <% } else { %>
+                        <div class="alert alert-info border-0 mb-3">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <a href="/login" class="text-decoration-none"><%= lang('menu.login') %></a> <%= lang('login_to_vote') %>
+                        </div>
+                    <% } %>
+
+                    <button type="button" class="btn btn-outline-secondary w-100 py-2" onclick="copyServerAddress()">
+                        <i class="bi bi-clipboard me-2"></i><%= lang('copy_server_address') %>
+                    </button>
+
+                    <% if (resolvedIsBedrock) { %>
+                        <button type="button" class="btn btn-outline-success w-100 mt-3 py-2" id="pingServerBtn" onclick="pingServer()">
+                            <i class="bi bi-broadcast me-2"></i><%= lang('ping_now') %>
+                        </button>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Blog Modal -->
+<div class="modal fade" id="blogModal" tabindex="-1" aria-labelledby="blogModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-semibold" id="blogModalLabel">
+                    <i class="bi bi-journal-text text-primary me-2"></i><%= lang('create_blog_post') %>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="blogForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="blogTitle" class="form-label fw-semibold"><%= lang('blog_title') %> *</label>
+                        <input type="text" class="form-control" id="blogTitle" name="title" maxlength="255" placeholder="<%= lang('blog_title_placeholder') %>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="blogContent" class="form-label fw-semibold"><%= lang('blog_content') %> *</label>
+                        <textarea id="blogContent" name="content" class="form-control" rows="8" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= lang('cancel') %></button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i><%= lang('save_blog_post') %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-semibold" id="reportModalLabel">
+                    <i class="bi bi-flag text-warning me-2"></i><%= lang('report_server') %>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="reportForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="reportReason" class="form-label fw-semibold"><%= lang('reason_for_reporting') %></label>
+                        <textarea class="form-control" id="reportReason" name="message" rows="4" maxlength="512" required placeholder="<%= lang('report_placeholder') %>"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= lang('cancel') %></button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-flag me-1"></i><%= lang('submit_report') %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="server-show-config" type="application/json">
+<%- safeJson({
+    serverId: server.id,
+    serverAddress: server.address,
+    serverPort: server.port,
+    serverProtocol: server.protocol || (resolvedIsBedrock ? 'minecraft_bedrock' : 'minecraft_java'),
+    serverPlatform: resolvedPlatform,
+    defaultPort: resolvedDefaultPort,
+    csrfToken,
+    statistics,
+    lang: {
+        content_placeholder: lang('content_placeholder'),
+        blog_content_required: lang('blog_content_required'),
+        confirm_delete: lang('confirm_delete'),
+        confirm_delete_comment: lang('confirm_delete_comment'),
+        comment_added: lang('comment_added'),
+        comment_deleted: lang('comment_deleted'),
+        blog_post_created: lang('blog_post_created'),
+        blog_post_deleted: lang('blog_post_deleted'),
+        report_submitted: lang('report_submitted'),
+        copied_to_clipboard: lang('copied_to_clipboard'),
+        copy_failed: lang('copy_failed'),
+        vote_recorded: lang('vote_recorded'),
+        vote_username_prompt: lang('vote_username_prompt'),
+        vote_username_prompt_bedrock: lang('vote_username_prompt_bedrock'),
+        ping_checking: lang('ping_checking'),
+        ping_offline: lang('ping_offline'),
+        error_occurred: lang('error_occurred'),
+        no_comments_yet: lang('no_comments_yet'),
+        no_blog_posts: lang('no_blog_posts'),
+        loading: lang('loading'),
+        creating: lang('creating'),
+        posting: lang('posting'),
+        submitting: lang('submitting'),
+        avg_players: lang('avg_players'),
+        peak_players: lang('peak_players'),
+        player_count: lang('player_count'),
+        date: lang('date'),
+        jodit_code: lang('_jodit_code', 'ru')
+    }
+}) %>
+</script>
+<script src="/assets/js/server-show.js" defer></script>
+
+<%- include('../layouts/foot') %>

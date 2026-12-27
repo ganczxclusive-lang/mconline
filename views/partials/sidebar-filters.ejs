@@ -1,0 +1,135 @@
+<%
+const prefix = typeof searchIdPrefix !== 'undefined' ? searchIdPrefix : '';
+const formId = prefix + 'filterForm';
+const wrap = typeof wrapInCard !== 'undefined' ? wrapInCard : true;
+const headerVisible = typeof showHeader !== 'undefined' ? showHeader : true;
+const selectedCats = (query.categories || '')
+    .split(',')
+    .map(v => parseInt(v, 10))
+    .filter(n => !Number.isNaN(n) && n > 0);
+const parentCategories = allCategories.filter(c => c.parent_id === 0);
+%>
+<% if (wrap) { %>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+<% } %>
+        <section aria-labelledby="<%= prefix %>filtersHeading">
+            <% if (headerVisible) { %>
+            <h2 class="h5 fw-bold mb-3" id="<%= prefix %>filtersHeading">
+                <i class="bi bi-funnel text-primary me-2" aria-hidden="true"></i><%= lang('filters') %>
+            </h2>
+            <% } else { %>
+            <h2 class="visually-hidden" id="<%= prefix %>filtersHeading"><%= lang('filters') %></h2>
+            <% } %>
+
+<% const resolvedFormAction = typeof formAction !== 'undefined' && formAction ? formAction : '/servers'; %>
+            <form action="<%= resolvedFormAction %>" method="GET" id="<%= formId %>" class="sidebar-filter-form" data-prefix="<%= prefix %>">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase text-muted" for="<%= prefix %>q"><%= lang('search_button') %></label>
+                    <input type="text" class="form-control" id="<%= prefix %>q" name="q" value="<%= query.q || '' %>" placeholder="<%= lang('search') %>">
+                </div>
+
+                <fieldset class="mb-3">
+                    <legend class="form-label small fw-semibold text-uppercase text-muted mb-2" id="<%= prefix %>categoriesLegend"><%= lang('categories') %></legend>
+                    <div class="category-list custom-scrollbar" style="max-height: 300px; overflow-y: auto;" role="group" aria-labelledby="<%= prefix %>categoriesLegend">
+                        <% parentCategories.forEach(function(cat) {
+                            const subcats = allCategories.filter(c => c.parent_id === cat.id);
+                            const catId = prefix + 'cat_' + cat.id;
+                        %>
+                            <div class="category-group mb-2">
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input category-check shadow-sm border-2" type="checkbox"
+                                           value="<%= cat.id %>" id="<%= catId %>"
+                                           <%= selectedCats.includes(cat.id) ? 'checked' : '' %>
+                                           style="width: 1.1em; height: 1.1em;">
+                                    <label class="form-check-label fw-bold text-dark ms-2 small text-uppercase" for="<%= catId %>">
+                                        <%= cat.name %>
+                                    </label>
+                                </div>
+                                <% if (subcats.length > 0) { %>
+                                    <div class="ms-1 ps-3 border-start border-2 border-light mt-1">
+                                        <% subcats.forEach(function(subcat) {
+                                            const subCatId = prefix + 'cat_' + subcat.id;
+                                        %>
+                                            <div class="form-check py-1">
+                                                <input class="form-check-input category-check shadow-sm" type="checkbox"
+                                                       value="<%= subcat.id %>" id="<%= subCatId %>"
+                                                       <%= selectedCats.includes(subcat.id) ? 'checked' : '' %>>
+                                                <label class="form-check-label small text-secondary" for="<%= subCatId %>">
+                                                    <%= subcat.name %>
+                                                </label>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% }); %>
+                    </div>
+                    <input type="hidden" name="categories" id="<%= prefix %>categoriesInput" value="<%= query.categories || '' %>">
+                </fieldset>
+
+                <script src="/assets/js/sidebar-filters.js" defer></script>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase text-muted" for="<%= prefix %>platform"><%= lang('filter_platform') %></label>
+                    <select name="platform" class="form-select" id="<%= prefix %>platform">
+                        <option value=""><%= lang('all_platforms') %></option>
+                        <option value="java" <%= query.platform === 'java' ? 'selected' : '' %>><%= lang('platform_java') %></option>
+                        <option value="bedrock" <%= query.platform === 'bedrock' ? 'selected' : '' %>><%= lang('platform_bedrock') %></option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase text-muted" for="<%= prefix %>orderBy"><%= lang('sort_by') %></label>
+                    <select name="order_by" class="form-select" id="<%= prefix %>orderBy">
+                        <option value="votes" <%= (!query.order_by || query.order_by === 'votes') ? 'selected' : '' %>><%= lang('order_by_votes') %></option>
+                        <option value="newest" <%= query.order_by === 'newest' ? 'selected' : '' %>><%= lang('order_by_newest') %></option>
+                        <option value="players" <%= query.order_by === 'players' ? 'selected' : '' %>><%= lang('order_by_players') %></option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase text-muted" for="<%= prefix %>country"><%= lang('server_country') %></label>
+                    <select name="country" class="form-select" id="<%= prefix %>country">
+                        <option value=""><%= lang('any_country') %></option>
+                        <% Object.keys(countries).forEach(function(code) { %>
+                            <option value="<%= code %>" <%= query.country === code ? 'selected' : '' %>>
+                                <%= countries[code] %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase text-muted" for="<%= prefix %>status"><%= lang('status') %></label>
+                    <select name="status" class="form-select" id="<%= prefix %>status">
+                        <option value=""><%= lang('any_status') %></option>
+                        <option value="1" <%= query.status === '1' ? 'selected' : '' %>><%= lang('filter_online') %></option>
+                        <option value="0" <%= query.status === '0' ? 'selected' : '' %>><%= lang('filter_offline') %></option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="highlight" value="1" id="<%= prefix %>premiumOnly"
+                            <%= query.highlight ? 'checked' : '' %>>
+                        <label class="form-check-label" for="<%= prefix %>premiumOnly">
+                            <%= lang('premium_only') %>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <%= lang('apply_filters') %>
+                    </button>
+                    <a href="<%= resolvedFormAction %>" class="btn btn-outline-secondary btn-sm">
+                        <%= lang('reset_filters') %>
+                    </a>
+                </div>
+            </form>
+        </section>
+<% if (wrap) { %>
+    </div>
+</div>
+<% } %>

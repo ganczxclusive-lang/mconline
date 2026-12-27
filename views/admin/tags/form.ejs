@@ -1,0 +1,74 @@
+<%- include('../../layouts/head', { title: isEdit ? 'Редактировать тег' : 'Добавить SEO тег' }) %>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 fw-bold mb-0">
+                    <i class="bi bi-tag text-primary me-2"></i><%= isEdit ? 'Редактировать тег: ' + tag.name : 'Новый SEO тег' %>
+                </h1>
+                <a href="/admin/tags" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Назад к списку
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" action="<%= isEdit ? '/admin/tags/edit/' + tag.id : '/admin/tags/create' %>">
+                        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="type" class="form-label fw-semibold">Тип тега *</label>
+                                <select id="type" name="type" class="form-select" required>
+                                    <option value="version" <%= tag.type === 'version' ? 'selected' : '' %>>Версия (/version/.../)</option>
+                                    <option value="mode" <%= tag.type === 'mode' ? 'selected' : '' %>>Режим / Мини-игра (/mode/.../)</option>
+                                    <option value="mod" <%= tag.type === 'mod' ? 'selected' : '' %>>Мод (/mods/.../)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="name" class="form-label fw-semibold">Название *</label>
+                                <input type="text" class="form-control" id="name" name="name" maxlength="120" value="<%= tag.name || '' %>" placeholder="Например: BedWars" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="slug" class="form-label fw-semibold">Slug (ЧПУ) *</label>
+                                <input type="text" class="form-control" id="slug" name="slug" maxlength="100" value="<%= tag.slug || '' %>" placeholder="bedwars" required>
+                                <small class="text-muted">Латиница, цифры, дефис</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="h1" class="form-label fw-semibold">Заголовок H1 *</label>
+                            <input type="text" class="form-control" id="h1" name="h1" maxlength="180" value="<%= tag.h1 || '' %>" placeholder="Серверы Майнкрафт с BedWars" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="seo_title" class="form-label fw-semibold">SEO Title *</label>
+                            <input type="text" class="form-control" id="seo_title" name="seo_title" maxlength="200" value="<%= tag.seo_title || '' %>" placeholder="Серверы Minecraft BedWars — мониторинг и рейтинг" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="seo_description" class="form-label fw-semibold">Meta Description</label>
+                            <textarea class="form-control" id="seo_description" name="seo_description" rows="2" maxlength="320" placeholder="Краткое описание страницы для Яндекса и Google..."><%= tag.seo_description || '' %></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="seo_text" class="form-label fw-semibold">SEO-текст (выводится строго под списком серверов)</label>
+                            <textarea class="form-control" id="seo_text" name="seo_text" rows="6" placeholder="<p>Описание режима, версии или мода...</p>"><%= tag.seo_text || '' %></textarea>
+                            <small class="text-muted">Поддерживаются безопасные HTML-теги (&lt;p&gt;, &lt;strong&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;a&gt;).</small>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="/admin/tags" class="btn btn-light">Отмена</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-lg me-1"></i><%= isEdit ? 'Сохранить изменения' : 'Создать тег' %>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../../layouts/foot') %>

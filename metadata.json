@@ -1,0 +1,4 @@
+{
+  "name": "Game Server List",
+  "description": "A dedicated Minecraft server listing platform (Java Edition) built with Node.js (Express + EJS) and in-memory data storage."
+}

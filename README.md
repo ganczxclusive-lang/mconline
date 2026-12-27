@@ -1,11 +1,24 @@
-<div align="center">
+# Minecraft Server List
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A dedicated Minecraft server listing platform built with **Node.js (Express + EJS)** and **Bootstrap 5**. Focused on **Minecraft Java Edition** (with Bedrock support planned for a later step).
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Features
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+* **Minecraft-Only Catalog**: Clean listing, filtering, and search tailored exclusively to Minecraft servers (categories: Survival, Creative, PvP, Roleplay, Modded).
+* **Direct Server Submission**: New servers default directly to Minecraft Java (`port 25565`) with no intermediate game-selection step.
+* **Voting, Comments & Blog**: Players can vote daily and comment on servers; owners can publish server blog updates.
+* **Multi-Language**: Built-in English and Polish translations.
+* **Themes**: Preserves Bootstrap 5 `default` and `modern` theme assets.
 
-</div>
+---
+
+## Running
+
+```bash
+npm install
+npm run dev
+```
+
+Default admin login: `admin` / `admin`

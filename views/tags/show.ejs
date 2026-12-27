@@ -1,0 +1,144 @@
+<%- include('../layouts/head', {
+    title: tag.h1,
+    pageTitleOverride: tag.seo_title || (tag.h1 + ' - ' + settings.title),
+    metaDescription: tag.seo_description || settings.meta_description,
+    robotsMeta: robotsMeta,
+    canonicalUrl: canonicalUrl,
+    structuredData: structuredData
+}) %>
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none"><%= lang('menu.home') %></a></li>
+            <li class="breadcrumb-item"><a href="/servers" class="text-decoration-none"><%= lang('titles.servers') %></a></li>
+            <li class="breadcrumb-item text-muted"><%= typeLabel %></li>
+            <li class="breadcrumb-item active" aria-current="page"><%= tag.name %></li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Sidebar Filters (when 2+ extra filters combined -> noindex, follow) -->
+        <div class="col-lg-3 mb-4 mb-lg-0">
+            <div class="d-none d-lg-block">
+                <%- include('../partials/sidebar-filters', { searchIdPrefix: 'tag_desktop_', formAction: tagBaseUrl }) %>
+            </div>
+            <% if (relatedTags && relatedTags.length > 0) { %>
+                <div class="card border-0 shadow-sm mt-3 d-none d-lg-block">
+                    <div class="card-body">
+                        <h3 class="h6 fw-bold mb-3">
+                            <i class="bi bi-tags text-primary me-2"></i><%= typeLabel %>
+                        </h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <% relatedTags.forEach(function(rt) { %>
+                                <a href="<%= rt.url %>" class="badge text-decoration-none <%= rt.id === tag.id ? 'bg-primary text-white' : 'bg-light text-dark border' %>">
+                                    <%= rt.name %> <span class="opacity-75">(<%= rt.count %>)</span>
+                                </a>
+                            <% }); %>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Main Content: Server list rendered FIRST, SEO text strictly BELOW -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+                <div>
+                    <span class="badge <%= tag.type === 'version' ? 'bg-info text-dark' : (tag.type === 'mod' ? 'bg-warning text-dark' : 'bg-primary') %> mb-2">
+                        <%= typeLabel %>
+                    </span>
+                    <h1 class="h2 fw-bold text-dark mb-1"><%= tag.h1 %></h1>
+                    <p class="text-muted mb-0">
+                        <%= sprintf(lang('total_servers_count', 'Total: %d servers'), totalServers) %>
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary d-lg-none" data-bs-toggle="modal"
+                        data-bs-target="#tagFilterModal" aria-label="<%= lang('filters') %>">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                    <% if (user) { %>
+                        <a href="/submit" class="btn btn-primary fw-semibold">
+                            <i class="bi bi-plus-circle me-2"></i><%= lang('add_server') %>
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+
+            <% if (serverList && serverList.length > 0) { %>
+                <div class="servers-list" id="tag-servers-list">
+                    <% serverList.forEach(function(server) { %>
+                        <%- include('../partials/server-row-item', { server }) %>
+                    <% }); %>
+                </div>
+
+                <% if (totalPages > 1) { %>
+                    <nav aria-label="<%= lang('pagination_label') %>" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <% if (currentPage > 1) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="<%= tagBaseUrl %>?page=<%= currentPage - 1 %><%= extraQueryString %>">
+                                        <i class="bi bi-chevron-left me-1"></i><%= lang('previous') %>
+                                    </a>
+                                </li>
+                            <% } %>
+                            <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) { %>
+                                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                                    <a class="page-link" href="<%= tagBaseUrl %>?page=<%= i %><%= extraQueryString %>" <%= i === currentPage ? 'aria-current="page"' : '' %>><%= i %></a>
+                                </li>
+                            <% } %>
+                            <% if (currentPage < totalPages) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="<%= tagBaseUrl %>?page=<%= currentPage + 1 %><%= extraQueryString %>">
+                                        <%= lang('next') %><i class="bi bi-chevron-right ms-1"></i>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+            <% } else { %>
+                <div class="text-center py-5 bg-white rounded shadow-sm mb-4">
+                    <div class="mb-3">
+                        <i class="bi bi-server text-muted" style="font-size: 3.5rem;"></i>
+                    </div>
+                    <h2 class="h4 text-dark mb-2"><%= lang('no_servers') %></h2>
+                    <p class="text-muted mb-4"><%= lang('no_servers_suggestion') %></p>
+                    <a href="/servers" class="btn btn-outline-primary me-2"><%= lang('view_all_servers') %></a>
+                    <% if (user) { %>
+                        <a href="/submit" class="btn btn-primary"><%= lang('add_first_server') %></a>
+                    <% } %>
+                </div>
+            <% } %>
+
+            <!-- SEO Text Block: strictly below the server list -->
+            <% if (tag.seo_text && tag.seo_text.trim()) { %>
+                <section class="card border-0 shadow-sm mt-4" id="seo-text-block">
+                    <div class="card-body p-4 text-secondary jodit-content">
+                        <%- displayHtml(tag.seo_text) %>
+                    </div>
+                </section>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Filter Modal -->
+<div class="modal fade" id="tagFilterModal" tabindex="-1" aria-labelledby="tagFilterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold" id="tagFilterModalLabel">
+                    <i class="bi bi-funnel text-primary me-2"></i><%= lang('filters') %>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <%- include('../partials/sidebar-filters', { searchIdPrefix: 'tag_mobile_', wrapInCard: false, showHeader: false, formAction: tagBaseUrl }) %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../layouts/foot') %>

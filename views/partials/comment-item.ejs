@@ -1,0 +1,22 @@
+<%
+const commentAuthor = comment.name || comment.username;
+const commentMetaId = 'comment_meta_' + comment.id;
+const commentBodyId = 'comment_body_' + comment.id;
+const canDelete = user && (comment.user_id === user.id || (server && server.user_id === user.id) || user.type >= 1);
+%>
+<article class="comment-item border-bottom py-3" tabindex="0" role="article" aria-labelledby="<%= commentMetaId %>" aria-describedby="<%= commentBodyId %>">
+    <div class="d-flex justify-content-between align-items-start">
+        <div class="flex-grow-1">
+            <div class="d-flex align-items-center mb-1" id="<%= commentMetaId %>">
+                <strong class="me-2"><%= commentAuthor %></strong>
+                <small class="text-muted"><%= timeAgo(comment.created_at) %></small>
+            </div>
+            <p class="mb-0" id="<%= commentBodyId %>" style="white-space: pre-line;"><%= comment.comment %></p>
+        </div>
+        <% if (canDelete) { %>
+            <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="deleteComment(<%= comment.id %>)" aria-label="<%= lang('delete') %>">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+        <% } %>
+    </div>
+</article>

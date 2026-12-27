@@ -1,0 +1,191 @@
+<%- include('../layouts/head', { title: lang('menu.purchase_highlight') }) %>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-star-fill text-warning me-2"></i><%= lang('menu.purchase_highlight') %>
+            </h1>
+            <p class="text-muted mb-0"><%= lang('highlight_description') %></p>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2">
+            <i class="bi bi-plug me-1"></i><%= lang('payment_gateway') %>: <code><%= activeGatewayName %></code>
+        </span>
+    </div>
+
+    <% if (!isOnlinePaymentEnabled) { %>
+        <div class="alert alert-warning d-flex align-items-start gap-2 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+            <div>
+                <div class="fw-semibold"><%= lang('payment_manual_notice') %></div>
+                <% if (pendingOrder) { %>
+                    <div class="small mt-1">
+                        <%= sprintf(lang('payment_order_created'), pendingOrder.id) %>
+                        (<%= pendingOrder.server_name %>, <%= pendingOrder.days %> <%= lang('days') %> — <%= pendingOrder.amount.toFixed(2) %> <%= pendingOrder.currency %>)
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    <% } %>
+
+    <div class="row g-3 mb-4">
+        <% plans.forEach(function(plan) { %>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h2 class="h5 fw-bold mb-0"><%= plan.label %></h2>
+                            <% if (plan.discount_percent > 0) { %>
+                                <span class="badge bg-success">-<%= plan.discount_percent %>%</span>
+                            <% } %>
+                        </div>
+                        <div class="display-6 fw-bold text-primary mb-2">
+                            <%= plan.amount.toFixed(2) %> <span class="fs-5 text-muted"><%= settings.payment_currency %></span>
+                        </div>
+                        <p class="text-muted small mb-0 mt-auto">
+                            <%= plan.days %> <%= lang('days') %> &middot; <%= (plan.amount / plan.days).toFixed(2) %> <%= settings.payment_currency %> / <%= lang('day') %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-cart-plus text-primary me-2"></i><%= lang('payment_create_order') %>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <% if (!userServers.length) { %>
+                        <div class="text-muted mb-3"><%= lang('payment_no_servers') %></div>
+                        <a href="/submit" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i><%= lang('menu.submit') %>
+                        </a>
+                    <% } else { %>
+                        <form method="POST" action="/premium">
+                            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+
+                            <div class="mb-3">
+                                <label for="server_id" class="form-label fw-semibold"><%= lang('choose_server') %></label>
+                                <select class="form-select" id="server_id" name="server_id" required>
+                                    <% userServers.forEach(function(srv) { %>
+                                        <option value="<%= srv.id %>">
+                                            <%= srv.name %> (<%= srv.address %>:<%= srv.port %>)<% if (srv.highlight && srv.highlight_expires_at) { %> — <%= sprintf(lang('payment_active_vip_until'), formatDate(srv.highlight_expires_at)) %><% } %>
+                                        </option>
+                                    <% }); %>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="tariff" class="form-label fw-semibold"><%= lang('payment_tariff') %></label>
+                                <select class="form-select" id="tariff" name="tariff" required>
+                                    <% plans.forEach(function(plan) { %>
+                                        <option value="<%= plan.code %>">
+                                            <%= plan.label %> — <%= plan.amount.toFixed(2) %> <%= settings.payment_currency %>
+                                        </option>
+                                    <% }); %>
+                                    <option value="custom"><%= lang('payment_tariff_custom') %> (<%= Number(settings.per_day_cost || 2).toFixed(2) %> <%= settings.payment_currency %> / <%= lang('day') %>)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="days" class="form-label fw-semibold"><%= lang('number_of_days') %></label>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="days"
+                                    name="days"
+                                    min="<%= settings.minimum_days %>"
+                                    max="<%= settings.maximum_days %>"
+                                    value="7"
+                                >
+                                <div class="form-text">
+                                    <%= sprintf(lang('min_max_days'), settings.minimum_days, settings.maximum_days) %>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="note" class="form-label fw-semibold">Контакт для связи (необязательно)</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="note"
+                                    name="note"
+                                    maxlength="200"
+                                    placeholder="Telegram / Discord / Email"
+                                >
+                            </div>
+
+                            <button type="submit" class="btn btn-warning fw-semibold w-100">
+                                <i class="bi bi-star-fill me-1"></i><%= lang('payment_create_order') %>
+                            </button>
+                        </form>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-clock-history text-secondary me-2"></i><%= lang('payment_orders_history') %>
+                    </h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Сервер</th>
+                                <th><%= lang('payment_tariff') %></th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th><%= lang('payment_expires_at') %></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (!userPayments.length) { %>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4"><%= lang('payment_no_orders') %></td>
+                                </tr>
+                            <% } %>
+                            <% userPayments.forEach(function(order) { %>
+                                <tr>
+                                    <td>#<%= order.id %></td>
+                                    <td>
+                                        <div class="fw-semibold"><%= order.server_name %></div>
+                                        <small class="text-muted"><%= order.server_address %></small>
+                                    </td>
+                                    <td>
+                                        <div><%= order.tariff_label %></div>
+                                        <small class="text-muted"><%= order.days %> <%= lang('days') %></small>
+                                    </td>
+                                    <td class="fw-semibold"><%= order.amount.toFixed(2) %> <%= order.currency %></td>
+                                    <td>
+                                        <% if (order.status === 'paid') { %>
+                                            <span class="badge bg-success"><%= lang('payment_status_paid') %></span>
+                                        <% } else if (order.status === 'pending') { %>
+                                            <span class="badge bg-warning text-dark"><%= lang('payment_status_pending') %></span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary"><%= lang('payment_status_expired') %></span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <%= order.expires_at ? formatDate(order.expires_at) : '—' %>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../layouts/foot') %>

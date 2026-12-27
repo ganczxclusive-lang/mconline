@@ -1,0 +1,193 @@
+<%- include('../../layouts/head', { title: lang('payments_management') }) %>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-credit-card text-primary me-2"></i><%= lang('payments_management') %>
+            </h1>
+            <p class="text-muted mb-0">
+                <%= lang('monitor_payments') %> &middot; <%= lang('payment_gateway') %>: <code><%= activeGatewayName %></code>
+            </p>
+        </div>
+        <form method="POST" action="/admin/payments/expire" class="d-inline">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-clockwise me-1"></i><%= lang('run_expiration_sweep') %>
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Активных VIP-серверов</div>
+                    <div class="h3 fw-bold text-warning mb-0"><%= stats.activeVipCount %></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small"><%= lang('payment_status_pending') %></div>
+                    <div class="h3 fw-bold text-primary mb-0"><%= stats.pendingCount %></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small"><%= lang('payment_status_paid') %></div>
+                    <div class="h3 fw-bold text-success mb-0"><%= stats.paidCount %></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Выручка (<%= settings.payment_currency %>)</div>
+                    <div class="h3 fw-bold mb-0"><%= stats.totalRevenue.toFixed(2) %></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom py-3">
+            <h2 class="h5 fw-bold mb-0">
+                <i class="bi bi-star-fill text-warning me-2"></i><%= lang('grant_vip_title') %>
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="/admin/payments/grant" class="row g-3 align-items-end">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+
+                <div class="col-md-4">
+                    <label for="grant_server_id" class="form-label fw-semibold">Сервер</label>
+                    <select class="form-select" id="grant_server_id" name="server_id" required>
+                        <% allServers.forEach(function(srv) { %>
+                            <option value="<%= srv.id %>">
+                                #<%= srv.id %> <%= srv.name %> (<%= srv.address %>:<%= srv.port %>)<% if (srv.highlight) { %> [VIP]<% } %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="grant_tariff" class="form-label fw-semibold"><%= lang('payment_tariff') %></label>
+                    <select class="form-select" id="grant_tariff" name="tariff">
+                        <option value="custom"><%= lang('payment_tariff_custom') %></option>
+                        <% plans.forEach(function(plan) { %>
+                            <option value="<%= plan.code %>"><%= plan.label %></option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="grant_days" class="form-label fw-semibold">Дней</label>
+                    <input type="number" class="form-control" id="grant_days" name="days" min="1" max="365" value="7" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="grant_amount" class="form-label fw-semibold">Сумма (<%= settings.payment_currency %>)</label>
+                    <input type="number" step="0.01" min="0" class="form-control" id="grant_amount" name="amount" value="0.00">
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-warning fw-semibold w-100">
+                        <i class="bi bi-check2-circle me-1"></i><%= lang('grant_vip_submit') %>
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <input type="text" class="form-control form-control-sm" name="note" maxlength="200" placeholder="Комментарий администратора (необязательно)">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 fw-bold mb-0"><%= lang('payments_list') %></h2>
+            <span class="text-muted small">Шлюзы: <%= availableGateways.join(', ') %></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Сервер</th>
+                        <th>Игрок</th>
+                        <th><%= lang('payment_gateway') %></th>
+                        <th><%= lang('payment_tariff') %></th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th><%= lang('payment_expires_at') %></th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!paymentList.length) { %>
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4"><%= lang('no_payments_found') %></td>
+                        </tr>
+                    <% } %>
+                    <% paymentList.forEach(function(p) { %>
+                        <tr>
+                            <td>#<%= p.id %></td>
+                            <td>
+                                <div class="fw-semibold"><%= p.server_name %></div>
+                                <small class="text-muted"><%= p.server_address %></small>
+                                <% if (p.note) { %>
+                                    <div class="small text-muted fst-italic"><%= p.note %></div>
+                                <% } %>
+                            </td>
+                            <td><%= p.username %></td>
+                            <td><code><%= p.gateway %></code></td>
+                            <td>
+                                <div><%= p.tariff_label %></div>
+                                <small class="text-muted"><%= p.days %> <%= lang('days') %></small>
+                            </td>
+                            <td class="fw-semibold"><%= p.amount.toFixed(2) %> <%= p.currency %></td>
+                            <td>
+                                <% if (p.status === 'paid') { %>
+                                    <span class="badge bg-success"><%= lang('payment_status_paid') %></span>
+                                <% } else if (p.status === 'pending') { %>
+                                    <span class="badge bg-warning text-dark"><%= lang('payment_status_pending') %></span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary"><%= lang('payment_status_expired') %></span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <%= p.expires_at ? formatDate(p.expires_at) : '—' %>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <% if (p.status === 'pending') { %>
+                                        <form method="POST" action="/admin/payments/<%= p.id %>/approve" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-sm btn-success" title="<%= lang('approve_payment') %>">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    <% } %>
+                                    <% if (p.status === 'paid' || p.status === 'pending') { %>
+                                        <form method="POST" action="/admin/payments/<%= p.id %>/revoke" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="<%= lang('revoke_vip') %>">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('../../layouts/foot') %>

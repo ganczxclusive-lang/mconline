@@ -1,0 +1,173 @@
+<%- include('../layouts/head', { title: lang('titles.submit') }) %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <i class="bi bi-plus-circle text-primary" style="font-size: 2.5rem;"></i>
+                </div>
+                <h2 class="h3 fw-bold text-dark"><%= lang('titles.submit') %></h2>
+                <p class="text-muted"><%= lang('submit_subtitle') %></p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" action="/submit">
+                        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+
+                        <div class="mb-4">
+                            <h5 class="fw-semibold text-dark mb-3">
+                                <i class="bi bi-server text-primary me-2"></i><%= lang('server_details') %>
+                            </h5>
+
+                            <div class="mb-3">
+                                <label for="platform" class="form-label fw-semibold"><%= lang('platform_label') %> *</label>
+                                <select class="form-select" id="platform" name="platform"
+                                    data-port-java-label="<%= lang('port_default') %>"
+                                    data-port-bedrock-label="<%= lang('port_default_bedrock') %>" required>
+                                    <option value="java" selected><%= lang('protocol_minecraft_java') %> (25565)</option>
+                                    <option value="bedrock"><%= lang('protocol_minecraft_bedrock') %> (19132)</option>
+                                </select>
+                                <small class="text-muted"><%= lang('protocol_help') %></small>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label for="address" class="form-label fw-semibold"><%= lang('server_address') %> *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-globe text-muted"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="address" name="address" placeholder="<%= lang('address_placeholder') %>" required>
+                                    </div>
+                                    <small class="text-muted"><%= lang('address_help') %></small>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="port" class="form-label fw-semibold"><%= lang('server_connection_port') %></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-hash text-muted"></i>
+                                        </span>
+                                        <input type="number" class="form-control border-start-0 ps-0" id="port" name="port" value="25565" min="1" max="65535" placeholder="25565">
+                                    </div>
+                                    <small class="text-muted" id="portDefaultText"><%= lang('port_default') %></small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-2">
+                                <div class="col-12">
+                                    <label for="name" class="form-label fw-semibold"><%= lang('server_name') %> *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-card-text text-muted"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="name" name="name" maxlength="64" placeholder="<%= lang('server_name_placeholder') %>" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-2">
+                                <div class="col-12">
+                                    <fieldset class="mb-0">
+                                        <legend class="form-label fw-semibold mb-2"><%= lang('server_category') %> *</legend>
+                                        <div class="category-cloud-container" aria-describedby="categoryHelp">
+                                            <div id="category-cloud" class="category-cloud" role="group" aria-label="<%= lang('server_category') %>"></div>
+                                            <div id="hidden-category-inputs"></div>
+                                        </div>
+                                        <small class="text-muted" id="categoryHelp"><%= lang('how_to_select_categories') %></small>
+                                    </fieldset>
+                                    <script id="category-cloud-config" type="application/json">
+                                        <%- safeJson({ categories: allCategories, selectedCategoryIds: [] }) %>
+                                    </script>
+                                    <link rel="stylesheet" href="/themes/default/css/category-cloud.css">
+                                    <script src="/assets/js/category-cloud.js" defer></script>
+                                </div>
+
+                                <% if (typeof modeTags !== 'undefined' && modeTags.length > 0) { %>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold mb-2">
+                                        <i class="bi bi-joystick text-primary me-1"></i>Режимы и мини-игры (SEO-теги)
+                                    </label>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <% modeTags.forEach(function(tag) { %>
+                                            <div class="form-check form-check-inline border rounded px-3 py-1 bg-light m-0">
+                                                <input class="form-check-input" type="checkbox" name="mode_tag_ids[]" value="<%= tag.id %>" id="mode_tag_<%= tag.id %>">
+                                                <label class="form-check-label small" for="mode_tag_<%= tag.id %>"><%= tag.name %></label>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                                <% if (typeof modTags !== 'undefined' && modTags.length > 0) { %>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold mb-2">
+                                        <i class="bi bi-boxes text-warning me-1"></i>Моды (SEO-теги)
+                                    </label>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <% modTags.forEach(function(tag) { %>
+                                            <div class="form-check form-check-inline border rounded px-3 py-1 bg-light m-0">
+                                                <input class="form-check-input" type="checkbox" name="mod_tag_ids[]" value="<%= tag.id %>" id="mod_tag_<%= tag.id %>">
+                                                <label class="form-check-label small" for="mod_tag_<%= tag.id %>"><%= tag.name %></label>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                                <div class="col-12">
+                                    <label for="country" class="form-label fw-semibold"><%= lang('server_country') %> *</label>
+                                    <select name="country" id="country" class="form-select" required>
+                                        <% const defaultCountry = currentLanguage === 'russian' ? 'RU' : 'US'; %>
+                                        <% Object.keys(countries).forEach(function(code) { %>
+                                            <option value="<%= code %>" <%= code === defaultCountry ? 'selected' : '' %>><%= countries[code] %></option>
+                                        <% }); %>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="fw-semibold text-dark mb-3">
+                                <i class="bi bi-file-text text-primary me-2"></i><%= lang('description_media') %>
+                            </h5>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold"><%= lang('server_description') %></label>
+                                <textarea class="form-control" id="description" name="description" rows="5" maxlength="2560" placeholder="<%= lang('description_submit_placeholder') %>"></textarea>
+                                <small class="text-muted"><%= lang('description_submit_help') %></small>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="website" class="form-label fw-semibold"><%= lang('website') %></label>
+                                    <input type="url" class="form-control" id="website" name="website" placeholder="https://yourserver.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="youtube_id" class="form-label fw-semibold"><%= lang('youtube_video') %></label>
+                                    <input type="text" class="form-control" id="youtube_id" name="youtube_id" placeholder="<%= lang('youtube_placeholder') %>">
+                                    <small class="text-muted"><%= lang('youtube_id_help') %></small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="votifierSection" style="display: none;"></div>
+
+                        <div class="text-center pt-3 border-top">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 py-2 fw-semibold">
+                                <i class="bi bi-plus-circle me-2"></i><%= lang('submit_server') %>
+                            </button>
+                            <p class="text-muted mt-2 mb-0 small"><%= lang('submit_agreement') %></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/submit-form.js" defer></script>
+
+<%- include('../layouts/foot') %>

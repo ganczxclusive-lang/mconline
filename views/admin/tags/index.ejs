@@ -1,0 +1,95 @@
+<%- include('../../layouts/head', { title: 'SEO Теги и посадочные страницы' }) %>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-tags text-primary me-2"></i>SEO Теги (Версии, Режимы, Моды)
+            </h1>
+            <p class="text-muted mb-0">Управление ЧПУ-страницами <code>/version/{slug}/</code>, <code>/mode/{slug}/</code>, <code>/mods/{slug}/</code></p>
+        </div>
+        <a href="/admin/tags/create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Добавить тег
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <a href="/admin/tags" class="btn btn-sm <%= !filterType ? 'btn-dark' : 'btn-outline-secondary' %>">Все (<%= totalCount %>)</a>
+                <a href="/admin/tags?type=version" class="btn btn-sm <%= filterType === 'version' ? 'btn-info' : 'btn-outline-info' %>">Версии</a>
+                <a href="/admin/tags?type=mode" class="btn btn-sm <%= filterType === 'mode' ? 'btn-primary' : 'btn-outline-primary' %>">Режимы и мини-игры</a>
+                <a href="/admin/tags?type=mod" class="btn btn-sm <%= filterType === 'mod' ? 'btn-warning' : 'btn-outline-warning' %>">Моды</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Тип</th>
+                        <th>Название / H1</th>
+                        <th>ЧПУ URL</th>
+                        <th class="text-center">Серверов</th>
+                        <th class="text-center">Индексация</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!tagList.length) { %>
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Теги не найдены</td>
+                        </tr>
+                    <% } %>
+                    <% tagList.forEach(function(tag) { %>
+                        <tr>
+                            <td><%= tag.id %></td>
+                            <td>
+                                <span class="badge <%= tag.type === 'version' ? 'bg-info text-dark' : (tag.type === 'mod' ? 'bg-warning text-dark' : 'bg-primary') %>">
+                                    <%= tag.type === 'version' ? 'version' : (tag.type === 'mod' ? 'mod' : 'mode') %>
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold"><%= tag.name %></div>
+                                <small class="text-muted"><%= tag.h1 %></small>
+                            </td>
+                            <td>
+                                <a href="<%= tag.url %>" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                                    <code><%= tag.url %></code>
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border"><%= tag.active_servers_count %></span>
+                            </td>
+                            <td class="text-center">
+                                <% if (tag.active_servers_count > 0) { %>
+                                    <span class="badge bg-success">index, follow</span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary">noindex, follow</span>
+                                <% } %>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/admin/tags/edit/<%= tag.id %>" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="/admin/tags/delete/<%= tag.id %>" class="d-inline" onsubmit="return confirm('Удалить этот тег?');">
+                                        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('../../layouts/foot') %>

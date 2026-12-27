@@ -1,0 +1,60 @@
+# Composer
+/vendor/
+composer.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Cache
+/cache/
+/tmp/
+
+# User uploads
+/public/uploads/
+
+# Generated favicon files
+/public/assets/favicons/*.png
+/public/assets/favicons/*.jpg
+/public/assets/favicons/*.jpeg
+/public/assets/favicons/*.gif
+/public/assets/favicons/*.ico
+/public/assets/favicons/site.webmanifest
+!/public/assets/favicons/.gitkeep
+
+/.osp/
+
+ngrok.txt
+
+.agent
+*.code-workspace
+
+docs
+/storage/installed.lock
+
+scripts/
+language_templates/
+
+# Storage & Logs
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/framework/*
+!/storage/framework/.gitkeep
+!/storage/framework/rate_limits/.gitkeep
+
+# Testing
+/.phpunit.result.cache

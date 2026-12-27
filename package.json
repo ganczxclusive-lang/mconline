@@ -1,0 +1,25 @@
+{
+  "name": "game-server-list",
+  "version": "1.0.0",
+  "description": "Dedicated Minecraft server listing platform (Node.js Express + EJS)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check src/data/store.js && node --check src/helpers.js && node --check src/pinger/bedrockPing.js && node --check src/payments/PaymentGateway.js && node --check src/payments/ManualStubGateway.js && node --check src/payments/index.js",
+    "lint": "node --check server.js && node --check src/data/store.js && node --check src/helpers.js && node --check src/pinger/bedrockPing.js && node --check src/payments/PaymentGateway.js && node --check src/payments/ManualStubGateway.js && node --check src/payments/index.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "sanitize-html": "^2.19.0"
+  }
+}

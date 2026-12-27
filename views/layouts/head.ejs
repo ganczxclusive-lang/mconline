@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="<%= lang('_html_lang', 'ru') %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<%= csrfToken %>">
+    <%
+    const resolvedTitle = typeof pageTitleOverride !== 'undefined' && pageTitleOverride
+        ? pageTitleOverride
+        : (typeof title !== 'undefined' && title ? title + ' - ' + settings.title : settings.title);
+    const resolvedDescription = typeof metaDescription !== 'undefined' && metaDescription
+        ? metaDescription
+        : settings.meta_description;
+    const resolvedRobots = typeof robotsMeta !== 'undefined' && robotsMeta ? robotsMeta : '';
+    const resolvedCanonical = typeof canonicalUrl !== 'undefined' && canonicalUrl ? canonicalUrl : '';
+    %>
+    <meta name="description" content="<%= resolvedDescription %>">
+    <% if (resolvedRobots) { %>
+    <meta name="robots" content="<%= resolvedRobots %>">
+    <% } %>
+    <% if (resolvedCanonical) { %>
+    <link rel="canonical" href="<%= resolvedCanonical %>">
+    <% } %>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<%= settings.title %>">
+    <meta property="og:title" content="<%= resolvedTitle %>">
+    <meta property="og:description" content="<%= resolvedDescription %>">
+    <% if (resolvedCanonical) { %>
+    <meta property="og:url" content="<%= resolvedCanonical %>">
+    <% } %>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= resolvedTitle %>">
+    <meta name="twitter:description" content="<%= resolvedDescription %>">
+    <title><%= resolvedTitle %></title>
+    <% if (typeof structuredData !== 'undefined' && structuredData) { %>
+    <script type="application/ld+json"><%- safeJson(structuredData) %></script>
+    <% } %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/themes/default/css/base.css" rel="stylesheet">
+    <link href="/themes/default/css/filter-modal.css" rel="stylesheet">
+    <link href="/themes/default/css/server.css" rel="stylesheet">
+    <link href="/themes/default/css/navbar-mobile.css" rel="stylesheet">
+    <link href="/themes/default/css/toast.css" rel="stylesheet">
+    <link href="/themes/<%= settings.active_theme || 'default' %>/css/theme.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <%- include('../partials/navbar') %>
+    <main class="flex-grow-1" id="main-content" tabindex="-1">
+        <div class="container-fluid px-2 px-md-4 py-3">
+            <div id="flash-messages" aria-live="polite" aria-atomic="true">
+                <%- include('../partials/alerts') %>
+            </div>

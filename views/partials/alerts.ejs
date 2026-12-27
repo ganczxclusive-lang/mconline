@@ -1,0 +1,43 @@
+<%
+const hasSuccess = flash && flash.success;
+const hasError = flash && flash.error;
+const hasInfo = flash && flash.info;
+if (hasSuccess || hasError || hasInfo) {
+    let type = 'info';
+    let toastTitle = lang('info', 'Information');
+    let message = hasInfo;
+    let icon = 'bi-info-circle-fill';
+    let colorClass = 'text-primary';
+
+    if (hasSuccess) {
+        type = 'success';
+        toastTitle = lang('success', 'Success!');
+        message = hasSuccess;
+        icon = 'bi-check-circle-fill';
+        colorClass = 'text-success';
+    } else if (hasError) {
+        type = 'error';
+        toastTitle = lang('error', 'Error!');
+        message = hasError;
+        icon = 'bi-exclamation-triangle-fill';
+        colorClass = 'text-danger';
+    }
+%>
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">
+    <div id="notificationToast" class="toast border-0 shadow-lg toast-<%= type %>" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="false" style="border-radius: 1rem; overflow: hidden; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+        <div class="toast-body p-3 d-flex align-items-center">
+            <div class="me-3 d-inline-flex align-items-center justify-content-center rounded-circle p-2" style="background: rgba(var(--toast-bg-rgb), 0.1); width: 44px; height: 44px; flex-shrink: 0;">
+                <i class="bi <%= icon %> <%= colorClass %>" style="font-size: 1.5rem; line-height: 1;"></i>
+            </div>
+            <div class="flex-grow-1 me-2">
+                <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;"><%= toastTitle %></h6>
+                <p class="text-secondary mb-0 mt-1" style="font-size: 0.85rem; font-weight: 450; line-height: 1.35; word-break: break-word;">
+                    <%= message %>
+                </p>
+            </div>
+            <button type="button" class="btn-close shadow-none ms-2" data-bs-dismiss="toast" aria-label="<%= lang('close', 'Close') %>"></button>
+        </div>
+        <div class="toast-progress-bar" style="height: 3px; background: rgba(var(--toast-bg-rgb), 1); width: 100%;"></div>
+    </div>
+</div>
+<% } %>
